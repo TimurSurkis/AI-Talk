@@ -3,10 +3,14 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=24" },
+  "main": "dist/src/presentation/electron/main.js",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "build": "tsc",
     "check": "npm run build && node scripts/check-imports.mjs && node --test dist/test/*.test.js",
+    "app": "npm run build && electron .",
     "console": "node dist/src/presentation/cli/main.js",
     "prepare:models": "node dist/src/infrastructure/models/prepare.js"
   },
@@ -15,6 +19,7 @@
   },
   "devDependencies": {
     "@types/node": "24.10.1",
+    "electron": "45.8.2",
     "typescript": "5.9.3"
   }
 }

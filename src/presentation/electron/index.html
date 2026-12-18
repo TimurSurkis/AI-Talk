@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>AI Talk</title>
+  <link rel="stylesheet" href="/window.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="masthead">
+      <div class="wordmark">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4"/>
+          </svg>
+        </div>
+        <div>
+          <h1>AI Talk</h1>
+          <p>Перевод речи</p>
+        </div>
+      </div>
+      <p class="privacy">Аудио и текст не сохраняются</p>
+    </header>
+
+    <main class="workspace">
+      <section class="transcript" aria-labelledby="transcript-title">
+        <div class="transcript-bar">
+          <h2 id="transcript-title">Текст сеанса</h2>
+          <button type="button" id="latest" class="latest" hidden>К последним строкам <span aria-hidden="true">↓</span></button>
+        </div>
+        <div class="transcript-scroll" id="transcript-scroll" tabindex="0" role="region" aria-label="Пары оригинала и перевода">
+          <div class="transcript-columns" aria-hidden="true">
+            <div class="column-label"><span id="source-language" class="language-tag"></span> Оригинал</div>
+            <div class="column-label"><span id="target-language" class="language-tag"></span> Перевод</div>
+          </div>
+          <ol id="results"></ol>
+          <div class="empty" id="empty">
+            <div class="empty-icon" aria-hidden="true">
+              <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 11H10a3 3 0 0 0-3 3v9a3 3 0 0 0 3 3h1v5l5-5h3m-7-10h8m-8 5h4"/>
+                <path d="M22 15h8a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-1v5l-5-5h-2a3 3 0 0 1-3-3v-9a3 3 0 0 1 3-3Zm2 5h4m-4 5h6"/>
+              </svg>
+            </div>
+            <h3 id="empty-title">Здесь появится перевод</h3>
+            <p>Оригинал и перевод будут появляться по мере обработки речи.</p>
+          </div>
+        </div>
+      </section>
+
+      <p id="notice" role="alert" hidden></p>
+
+      <section class="session-panel" id="session-panel" data-phase="idle" aria-label="Сеанс перевода">
+        <div class="session-head">
+          <div class="session-copy">
+            <p class="session-status" id="status" role="status">Можно начать</p>
+            <p class="session-hint" id="session-hint">Выберите направление и нажмите «Старт».</p>
+          </div>
+          <div class="signal" id="signal" hidden>
+            <label for="mic-level">Уровень звука</label>
+            <meter min="0" max="1" value="0" id="mic-level"></meter>
+          </div>
+        </div>
+        <fieldset id="direction" class="direction" disabled>
+          <legend>Направление</legend>
+          <div class="direction-options" id="direction-options"></div>
+        </fieldset>
+        <button type="button" class="action" id="session-action" disabled>
+          <svg class="start-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <rect x="9" y="3" width="6" height="12" rx="3"/>
+            <path d="M6 11a6 6 0 0 0 12 0m-6 6v4m-3 0h6"/>
+          </svg>
+          <svg class="stop-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <rect x="5" y="5" width="10" height="10" rx="1.7"/>
+          </svg>
+          <span id="action-label">Старт</span>
+        </button>
+        <button type="button" class="action" id="force-close" hidden>Закрыть принудительно…</button>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="/presentation/electron/renderer.js"></script>
+</body>
+</html>

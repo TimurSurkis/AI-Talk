@@ -2,16 +2,17 @@ import { relative, resolve, sep } from 'node:path';
 import ts from 'typescript';
 
 const root = resolve('src');
-const files = ts.sys.readDirectory(root, ['.ts']);
+const files = ts.sys.readDirectory(root, ['.ts', '.cts']);
 const layers = {
   domain: ['domain'],
   application: ['domain', 'application'],
   infrastructure: ['domain', 'application', 'infrastructure'],
   presentation: ['domain', 'application', 'presentation'],
 };
-const compositions = new Set(['main.ts', 'run.ts', 'worker.ts'].map(name =>
-  resolve(root, 'presentation', 'cli', name),
-));
+const compositions = new Set([
+  'cli/main.ts', 'cli/run.ts', 'cli/worker.ts',
+  'electron/renderer.ts', 'electron/worker.ts',
+].map(file => resolve(root, 'presentation', file)));
 const tsconfig = ts.readConfigFile('tsconfig.json', ts.sys.readFile);
 const compiler = ts.convertCompilerOptionsFromJson(tsconfig.config.compilerOptions, process.cwd()).options;
 const layerOf = file => relative(root, file).split(sep)[0];
