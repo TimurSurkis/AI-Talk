@@ -25,6 +25,12 @@ export type DirectionId = keyof typeof directions;
 export type Direction = (typeof directions)[DirectionId];
 export type Precision = 'int8' | 'fp32';
 
+export const defaultPrecision: Precision = 'fp32';
+
+export function isPrecision(value: string): value is Precision {
+  return value === 'fp32' || value === 'int8';
+}
+
 export function isDirectionId(value: string): value is DirectionId {
   return Object.hasOwn(directions, value);
 }

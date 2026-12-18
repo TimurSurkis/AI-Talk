@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import type { EngineCommand, EngineEvent, PipelineOptions, QueueState, StopReason } from '../../application/contract.js';
 import { SAMPLE_RATE } from '../../domain/audio.js';
-import type { DirectionId, Precision } from '../../domain/directions.js';
+import { defaultPrecision, type DirectionId, type Precision } from '../../domain/directions.js';
 import { playWav } from '../../infrastructure/audio/playback.js';
 import { SessionResults } from '../results.js';
 import { monotonicMs } from './clock.js';
@@ -165,7 +165,10 @@ export async function run(options: RunOptions): Promise<boolean> {
         engineFailed = true;
         capture.abort();
         console.error(`Сбой обработки (${event.stage}).`, ...(event.missingResources ?? []));
-        if (event.missingResources?.length) console.error('Подготовьте модели: npm run prepare:models');
+        if (event.missingResources?.length) {
+          const mode = options.precision === defaultPrecision ? '' : ` -- --precision ${options.precision}`;
+          console.error(`Подготовьте модели: npm run prepare:models${mode}`);
+        }
         break;
       case 'start-rejected':
         console.error('Недопустимые параметры сессии.');

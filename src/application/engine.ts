@@ -1,5 +1,5 @@
 import { SAMPLE_RATE, Segmenter, type OpenFragment } from '../domain/audio.js';
-import { directions, isDirectionId } from '../domain/directions.js';
+import { directions, isDirectionId, isPrecision } from '../domain/directions.js';
 import type { EngineCommand, EngineEvent, StopReason, TextPair } from './contract.js';
 import { MissingModelResources, type ModelKit, type ModelProvider } from './models.js';
 
@@ -21,7 +21,7 @@ export class Engine {
   receive(command: EngineCommand): void {
     if (command.type === 'start') {
       if (this.#active || !isDirectionId(command.direction) || !validOptions(command.options) ||
-          !['int8', 'fp32'].includes(command.precision)) {
+          !isPrecision(command.precision)) {
         this.emit({ type: 'start-rejected', sessionId: command.sessionId });
         return;
       }

@@ -5,7 +5,7 @@ import { parseArgs } from 'node:util';
 import { initialOptions } from '../../application/contract.js';
 import { MissingModelResources } from '../../application/models.js';
 import { Segmenter } from '../../domain/audio.js';
-import { directions, isDirectionId } from '../../domain/directions.js';
+import { defaultPrecision, directions, isDirectionId, isPrecision } from '../../domain/directions.js';
 import { readWav } from '../../infrastructure/audio/wav.js';
 import { defaultModelRoot } from '../../infrastructure/models/resources.js';
 import { monotonicMs } from './clock.js';
@@ -13,10 +13,11 @@ import { run } from './run.js';
 
 const help = `AI Talk — консольный прогон
 
-npm run console -- --wav <запись.wav> --direction <en-ru|ru-en> --precision <int8|fp32>
+npm run console -- --wav <запись.wav> --direction <en-ru|ru-en>
 npm run console -- --segments <запись.wav>
-npm run console -- --reference <фрагменты.txt> --direction <en-ru|ru-en> --precision <int8|fp32> [--stream-probe]
+npm run console -- --reference <фрагменты.txt> --direction <en-ru|ru-en> [--stream-probe]
 
+--precision <fp32|int8>  Режим моделей, по умолчанию ${defaultPrecision.toUpperCase()}
 --models <каталог>       Каталог локальных моделей
 --threads <число>       Потоки CPU внутри операции, по умолчанию 4
 --warmup-wav <файл>      Короткая реплика для прогрева перед подачей записи (до 30 с)
@@ -86,10 +87,9 @@ async function main(): Promise<void> {
     return;
   }
   const direction = values.direction ?? '';
-  const precision = values.precision;
-  if (!isDirectionId(direction) || (precision !== 'int8' && precision !== 'fp32')) {
-    throw new Error('Укажите --direction en-ru или ru-en и --precision int8 или fp32.');
-  }
+  const precision = values.precision ?? defaultPrecision;
+  if (!isDirectionId(direction)) throw new Error('Укажите --direction en-ru или ru-en.');
+  if (!isPrecision(precision)) throw new Error('--precision: укажите fp32 или int8.');
   const threads = Number(values.threads ?? 4);
   if (!Number.isSafeInteger(threads) || threads < 1) throw new Error('--threads: ожидается положительное целое число.');
   const models = resolve(values.models ?? defaultModelRoot());
@@ -146,7 +146,7 @@ try {
   await main();
 } catch (error) {
   if (error instanceof MissingModelResources) {
-    console.error('Подготовьте модели: npm run prepare:models', ...error.resources);
+    console.error('Подготовьте модели: npm run prepare:models (для INT8 добавьте -- --precision int8).', ...error.resources);
   } else {
     console.error(error instanceof Error ? error.message : 'Не удалось запустить консоль.');
   }
